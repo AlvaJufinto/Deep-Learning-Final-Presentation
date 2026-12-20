@@ -1,0 +1,3134 @@
+<!-- @format -->
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>UG-DSF: 7-Act Storytelling Presentation</title>
+		<script src="https://cdn.tailwindcss.com"></script>
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap"
+			rel="stylesheet"
+		/>
+
+		<script>
+			tailwind.config = {
+				theme: {
+					extend: {
+						fontFamily: {
+							sans: ["Inter", "system-ui", "sans-serif"],
+							display: [
+								"Plus Jakarta Sans",
+								"Inter",
+								"system-ui",
+								"sans-serif",
+							],
+							mono: ["JetBrains Mono", "monospace"],
+						},
+						colors: {
+							bg: "#060A13",
+							surface: "#0E1626",
+							card: "#131D31",
+							border: "#23314D",
+							cyan: "#38BDF8",
+							emerald: "#34D399",
+							amber: "#FBBF24",
+							rose: "#FB7185",
+							indigo: "#818CF8",
+						},
+					},
+				},
+			};
+		</script>
+
+		<style>
+			* {
+				box-sizing: border-box;
+			}
+			body {
+				background: #04070d;
+				color: #f1f5f9;
+				font-family: "Inter", system-ui, sans-serif;
+				margin: 0;
+				overflow: hidden;
+				user-select: none;
+			}
+
+			/* Top 7-Act Storytelling Bar */
+			#act-bar {
+				height: 44px;
+				background: rgba(6, 10, 19, 0.96);
+				border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				gap: 6px;
+				padding: 0 16px;
+				overflow-x: auto;
+			}
+			.act-pill {
+				font-size: 11px;
+				font-weight: 600;
+				padding: 4px 10px;
+				border-radius: 999px;
+				color: #64748b;
+				border: 1px solid transparent;
+				white-space: nowrap;
+				transition: all 0.25s ease;
+			}
+			.act-pill.active {
+				color: #f8fafc;
+				background: rgba(56, 189, 248, 0.16);
+				border-color: rgba(56, 189, 248, 0.55);
+				box-shadow: 0 0 16px rgba(56, 189, 248, 0.22);
+			}
+			.act-pill.done {
+				color: #94a3b8;
+			}
+
+			/* 16:9 Presentation Stage */
+			#stage-wrap {
+				width: 100vw;
+				height: calc(100vh - 96px);
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				padding: 12px 16px;
+			}
+			#viewport {
+				width: 100%;
+				max-width: 1280px;
+				aspect-ratio: 16 / 9;
+				max-height: 100%;
+				position: relative;
+				border-radius: 18px;
+				overflow: hidden;
+				background:
+					radial-gradient(
+						circle at 85% 15%,
+						rgba(56, 189, 248, 0.08) 0%,
+						transparent 45%
+					),
+					radial-gradient(
+						circle at 12% 88%,
+						rgba(52, 211, 153, 0.07) 0%,
+						transparent 45%
+					),
+					linear-gradient(145deg, #0b1220 0%, #070c17 100%);
+				box-shadow:
+					0 30px 70px -20px rgba(0, 0, 0, 0.85),
+					0 0 0 1px rgba(148, 163, 184, 0.18);
+			}
+
+			.slide {
+				position: absolute;
+				inset: 0;
+				padding: 36px 46px;
+				display: flex;
+				flex-direction: column;
+				opacity: 0;
+				pointer-events: none;
+				transform: translateX(28px) scale(0.99);
+				transition:
+					opacity 0.35s ease,
+					transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+				overflow-y: auto;
+			}
+			.slide.active {
+				opacity: 1;
+				pointer-events: auto;
+				transform: translateX(0) scale(1);
+				z-index: 2;
+			}
+
+			.glass {
+				background: rgba(19, 29, 49, 0.72);
+				border: 1px solid rgba(148, 163, 184, 0.16);
+				border-radius: 16px;
+				backdrop-filter: blur(8px);
+			}
+
+			/* Overview Grid Modal */
+			#overview-modal {
+				position: fixed;
+				inset: 0;
+				background: rgba(4, 7, 13, 0.96);
+				backdrop-filter: blur(10px);
+				z-index: 100;
+				display: none;
+				flex-direction: column;
+				padding: 24px 32px;
+				overflow-y: auto;
+			}
+			#overview-modal.open {
+				display: flex;
+			}
+
+			/* Bottom Control Bar */
+			#ctrl-bar {
+				height: 52px;
+				background: rgba(6, 10, 19, 0.98);
+				border-top: 1px solid rgba(148, 163, 184, 0.14);
+				padding: 0 20px;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 16px;
+			}
+
+			@media (max-width: 900px) {
+				#viewport {
+					aspect-ratio: auto;
+					height: 100%;
+					border-radius: 12px;
+				}
+				.slide {
+					padding: 20px 22px;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<!-- Top 7-Act Story Progress Bar -->
+		<header id="act-bar" aria-label="Story Arc Progress">
+			<span class="act-pill" data-act="1">1. Relatable Problem</span>
+			<span class="text-slate-700 text-xs">→</span>
+			<span class="act-pill" data-act="2">2. Actual Problem</span>
+			<span class="text-slate-700 text-xs">→</span>
+			<span class="act-pill" data-act="3">3. Solution</span>
+			<span class="text-slate-700 text-xs">→</span>
+			<span class="act-pill" data-act="4">4. Architecture</span>
+			<span class="text-slate-700 text-xs">→</span>
+			<span class="act-pill" data-act="5">5. Experiment Setting</span>
+			<span class="text-slate-700 text-xs">→</span>
+			<span class="act-pill" data-act="6">6. Findings</span>
+			<span class="text-slate-700 text-xs">→</span>
+			<span class="act-pill" data-act="7">7. Conclusion</span>
+		</header>
+
+		<!-- Main 16:9 Presentation Stage -->
+		<main id="stage-wrap">
+			<div id="viewport">
+				<!-- ==================== SLIDE 1: COVER ==================== -->
+				<section
+					class="slide active justify-between"
+					data-act="0"
+					data-title="Cover"
+				>
+					<div class="flex items-center justify-between">
+						<div
+							class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-sky-500/10 border border-sky-400/25 text-xs font-semibold text-sky-300"
+						>
+							Deep Learning Final Project Presentation
+						</div>
+						<!--<span class="text-xs font-mono text-slate-400">RAF-DB • 3 Seeds • ~45 FPS</span>-->
+					</div>
+
+					<div class="my-auto max-w-4xl">
+						<h1
+							class="font-display text-3xl sm:text-4xl lg:text-[44px] font-extrabold leading-[1.15] tracking-tight text-white"
+						>
+							UG-DSF: Uncertainty-Gated Dual-Stream Fusion for Robust Facial
+							Expression Recognition
+						</h1>
+						<p class="mt-4 text-lg sm:text-xl font-medium text-slate-300">
+							Under
+							<span class="text-amber-300 font-semibold"
+								>Extreme Illumination</span
+							>
+							and
+							<span class="text-emerald-300 font-semibold">Label Noise</span>
+						</p>
+
+						<!-- Story Arc Preview Badges -->
+						<!--<div
+							class="mt-7 flex flex-wrap items-center gap-2 text-xs font-semibold"
+						>
+							<span
+								class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-slate-300"
+								>Relatable Problem</span
+							>
+							<span class="text-slate-600">→</span>
+							<span
+								class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-slate-300"
+								>Actual Problem</span
+							>
+							<span class="text-slate-600">→</span>
+							<span
+								class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-slate-300"
+								>Solution</span
+							>
+							<span class="text-slate-600">→</span>
+							<span
+								class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-slate-300"
+								>Architecture</span
+							>
+							<span class="text-slate-600">→</span>
+							<span
+								class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-slate-300"
+								>Experiment Setting</span
+							>
+							<span class="text-slate-600">→</span>
+							<span
+								class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-slate-300"
+								>Findings</span
+							>
+							<span class="text-slate-600">→</span>
+							<span
+								class="px-2.5 py-1 rounded-md bg-sky-500/15 border border-sky-400/30 text-sky-300"
+								>Conclusion</span
+							>
+						</div>
+					</div>-->
+
+					<div class="mt-20 pt-5 flex flex-wrap items-center justify-between gap-4">
+						<div>
+							<p
+								class="text-[11px] uppercase tracking-widest text-slate-400 font-semibold"
+							>
+								Presented by
+							</p>
+							<ul
+								class="text-sm sm:text-base font-medium text-white mt-1 space-y-0.5"
+							>
+								<li>
+									2802473504 &nbsp;-&nbsp; Abraham Gregorius Anderson Thio
+								</li>
+								<li>2802472400 &nbsp;-&nbsp; Axel Sanjiro Yang</li>
+								<li>2802409533 &nbsp;-&nbsp; Darrell Richie Wibawa</li>
+								<li>2802461422 &nbsp;-&nbsp; Darren Star Limantoro</li>
+								<li>2802473214 &nbsp;-&nbsp; Stanislaus Alva Jufinto</li>
+							</ul>
+						</div>
+					</div>
+				</section>
+
+				<!-- ==================== SLIDE 2: ACT 1 — RELATABLE PROBLEM ==================== -->
+				<section
+					class="slide justify-between"
+					data-act="1"
+					data-title="Act 1: Emotions Don't Happen in a Studio"
+				>
+					<div>
+						<span
+							class="text-xs font-mono font-bold uppercase tracking-widest text-amber-400"
+							>Act 1 • Relatable Problem</span
+						>
+						<h2
+							class="font-display text-3xl sm:text-4xl font-extrabold text-white mt-1"
+						>
+							Emotions Don’t Happen in a Studio
+						</h2>
+						<p class="text-base sm:text-lg text-sky-300 font-medium mt-2">
+							“A model can ace clean lab photos — then fail the moment you turn
+							off the lights.”
+						</p>
+					</div>
+
+					<div
+						class="grid grid-cols-1 lg:grid-cols-12 gap-5 my-auto items-center"
+					>
+						<!-- 3 Relatable Scenario Cards -->
+						<div class="lg:col-span-6 space-y-3.5">
+							<div
+								class="glass p-4 flex items-start gap-4 border-l-4 border-l-amber-400"
+							>
+								<div
+									class="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center shrink-0"
+								>
+									<svg
+										class="w-5 h-5 text-amber-300"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										viewBox="0 0 24 24"
+									>
+										<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+									</svg>
+								</div>
+								<div>
+									<h3 class="font-display font-bold text-white text-base">
+										Driver Monitoring at Night
+									</h3>
+									<p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+										Harsh headlights, deep cabin shadows, and low-contrast
+										frames degrade RGB textures instantly.
+									</p>
+								</div>
+							</div>
+
+							<div
+								class="glass p-4 flex items-start gap-4 border-l-4 border-l-rose-400"
+							>
+								<div
+									class="w-10 h-10 rounded-xl bg-rose-500/15 flex items-center justify-center shrink-0"
+								>
+									<svg
+										class="w-5 h-5 text-rose-300"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										viewBox="0 0 24 24"
+									>
+										<path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+									</svg>
+								</div>
+								<div>
+									<h3 class="font-display font-bold text-white text-base">
+										Healthcare &amp; Telehealth
+									</h3>
+									<p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+										Strong backlighting, patient masks, and occluded mouths hide
+										key expression cues.
+									</p>
+								</div>
+							</div>
+
+							<div
+								class="glass p-4 flex items-start gap-4 border-l-4 border-l-sky-400"
+							>
+								<div
+									class="w-10 h-10 rounded-xl bg-sky-500/15 flex items-center justify-center shrink-0"
+								>
+									<svg
+										class="w-5 h-5 text-sky-300"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										viewBox="0 0 24 24"
+									>
+										<rect x="2" y="4" width="20" height="14" rx="2" />
+										<path d="M8 21h8M12 18v3" />
+									</svg>
+								</div>
+								<div>
+									<h3 class="font-display font-bold text-white text-base">
+										HCI on Cheap Webcams
+									</h3>
+									<p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+										Noisy sensors, motion blur, and ambiguous everyday
+										expressions confuse single-stream CNNs.
+									</p>
+								</div>
+							</div>
+						</div>
+
+						<!-- Clean vs Degraded Face Comparison SVG -->
+						<div class="lg:col-span-6 glass p-5">
+							<svg
+								viewBox="0 0 460 220"
+								class="w-full h-auto"
+								role="img"
+								aria-label="Clean vs degraded face comparison"
+							>
+								<!-- Well-lit Clean -->
+								<rect
+									x="10"
+									y="10"
+									width="205"
+									height="200"
+									rx="14"
+									fill="#0F1D33"
+									stroke="#34D399"
+									stroke-width="1.5"
+								/>
+								<text
+									x="112"
+									y="34"
+									text-anchor="middle"
+									fill="#34D399"
+									font-size="11"
+									font-weight="700"
+								>
+									STUDIO / CLEAN
+								</text>
+								<circle
+									cx="112"
+									cy="112"
+									r="50"
+									fill="#FDE68A"
+									opacity="0.92"
+								/>
+								<circle cx="95" cy="100" r="5" fill="#0F172A" />
+								<circle cx="129" cy="100" r="5" fill="#0F172A" />
+								<path
+									d="M88 128 Q112 146 136 128"
+									fill="none"
+									stroke="#0F172A"
+									stroke-width="4"
+									stroke-linecap="round"
+								/>
+								<path
+									d="M86 85 Q95 80 104 85"
+									fill="none"
+									stroke="#0F172A"
+									stroke-width="3"
+									stroke-linecap="round"
+								/>
+								<path
+									d="M120 85 Q129 80 138 85"
+									fill="none"
+									stroke="#0F172A"
+									stroke-width="3"
+									stroke-linecap="round"
+								/>
+								<text
+									x="112"
+									y="190"
+									text-anchor="middle"
+									fill="#94A3B8"
+									font-size="11"
+								>
+									High contrast • Full landmarks
+								</text>
+
+								<!-- Arrow -->
+								<path
+									d="M220 110 L240 110"
+									stroke="#64748B"
+									stroke-width="2"
+									stroke-dasharray="3,2"
+								/>
+
+								<!-- Degraded / Real-world -->
+								<rect
+									x="245"
+									y="10"
+									width="205"
+									height="200"
+									rx="14"
+									fill="#0A0F1A"
+									stroke="#FB7185"
+									stroke-width="1.5"
+								/>
+								<text
+									x="347"
+									y="34"
+									text-anchor="middle"
+									fill="#FB7185"
+									font-size="11"
+									font-weight="700"
+								>
+									REAL WORLD
+								</text>
+								<circle
+									cx="347"
+									cy="112"
+									r="50"
+									fill="#1E293B"
+									stroke="#334155"
+									stroke-width="2"
+								/>
+								<circle cx="330" cy="100" r="5" fill="#0F172A" />
+								<circle cx="364" cy="100" r="5" fill="#0F172A" />
+								<!-- Mouth occlusion box -->
+								<rect
+									x="307"
+									y="122"
+									width="80"
+									height="28"
+									rx="4"
+									fill="#020617"
+									stroke="#FB7185"
+									stroke-width="1.2"
+									stroke-dasharray="4,2"
+								/>
+								<text
+									x="347"
+									y="140"
+									text-anchor="middle"
+									fill="#FB7185"
+									font-size="9"
+									font-weight="700"
+								>
+									OCCLUDED / DARK
+								</text>
+								<text
+									x="347"
+									y="190"
+									text-anchor="middle"
+									fill="#94A3B8"
+									font-size="11"
+								>
+									Low light • Mask • Ambiguous
+								</text>
+							</svg>
+						</div>
+					</div>
+				</section>
+
+				<!-- ==================== SLIDE 3: ACT 2 — ACTUAL PROBLEM ==================== -->
+				<section
+					class="slide justify-between"
+					data-act="2"
+					data-title="Act 2: Why Current FER Models Break"
+				>
+					<div>
+						<span
+							class="text-xs font-mono font-bold uppercase tracking-widest text-rose-400"
+							>Act 2 • Actual Problem</span
+						>
+						<h2
+							class="font-display text-3xl sm:text-4xl font-extrabold text-white mt-1"
+						>
+							Why Current FER Models Break
+						</h2>
+						<p class="text-sm sm:text-base text-slate-400 mt-1">
+							Two separate research lines leave a critical blind spot:
+						</p>
+					</div>
+
+					<div class="grid grid-cols-1 md:grid-cols-2 gap-6 my-auto py-2">
+						<div class="glass p-6 border-t-4 border-t-amber-400">
+							<span
+								class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 text-[11px] font-bold uppercase"
+								>Research Line 1</span
+							>
+							<h3 class="font-display text-xl font-bold text-white mt-3">
+								Uncertainty-Aware Supervision
+							</h3>
+							<p class="text-xs font-mono text-slate-400 mt-1">
+								DMUE • MAN • RUL • LDLVA • POI
+							</p>
+							<p class="text-sm text-slate-300 mt-4 leading-relaxed">
+								Learns soft labels, latent distributions, or sample grouping to
+								handle noisy training annotations.
+							</p>
+							<div
+								class="mt-4 p-3 rounded-xl bg-rose-500/10 border border-rose-400/25 text-xs font-semibold text-rose-300"
+							>
+								✗ Blind spot: Still only sees RGB pixels — no fallback when the
+								image itself degrades.
+							</div>
+						</div>
+
+						<div class="glass p-6 border-t-4 border-t-sky-400">
+							<span
+								class="px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-300 text-[11px] font-bold uppercase"
+								>Research Line 2</span
+							>
+							<h3 class="font-display text-xl font-bold text-white mt-3">
+								Multi-Stream Fusion
+							</h3>
+							<p class="text-xs font-mono text-slate-400 mt-1">
+								POSTER • POSTER++ • MMFRM
+							</p>
+							<p class="text-sm text-slate-300 mt-4 leading-relaxed">
+								Adds facial landmarks or keypoint features alongside CNN
+								representations for higher clean accuracy.
+							</p>
+							<div
+								class="mt-4 p-3 rounded-xl bg-rose-500/10 border border-rose-400/25 text-xs font-semibold text-rose-300"
+							>
+								✗ Blind spot: Fuses with fixed/deterministic weights — never
+								asks “should I trust this stream right now?”
+							</div>
+						</div>
+					</div>
+
+					<div
+						class="bg-sky-500/10 border border-sky-400/30 rounded-xl px-6 py-4 text-sm sm:text-base text-sky-100 font-medium"
+					>
+						<strong class="text-sky-300">The Gap:</strong> No existing work
+						couples a <strong>lightweight geometric stream</strong> with a
+						<strong>per-sample, stream-level uncertainty gate</strong> evaluated
+						under low light, label noise, <em>AND</em> calibration (ECE).
+					</div>
+				</section>
+
+				<!-- ==================== SLIDE 4: ACT 2 — RESEARCH QUESTION ==================== -->
+				<section
+					class="slide justify-between"
+					data-act="2"
+					data-title="Act 2: Core Research Question"
+				>
+					<div>
+						<span
+							class="text-xs font-mono font-bold uppercase tracking-widest text-rose-400"
+							>Act 2 • Core Research Question</span
+						>
+					</div>
+
+					<div class="my-auto text-center max-w-4xl mx-auto">
+						<h2
+							class="font-display text-3xl sm:text-5xl font-extrabold leading-tight text-white"
+						>
+							“Can we build a FER model that knows
+							<span class="text-sky-400">when not to trust</span> its own eyes?”
+						</h2>
+
+						<div
+							class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-10 text-left"
+						>
+							<div class="glass p-4">
+								<span class="font-mono text-xs font-bold text-sky-400">Q1</span>
+								<p class="text-sm font-semibold text-white mt-2">
+									Stay close to ResNet-18 on clean data?
+								</p>
+							</div>
+							<div class="glass p-4">
+								<span class="font-mono text-xs font-bold text-amber-400"
+									>Q2</span
+								>
+								<p class="text-sm font-semibold text-white mt-2">
+									Shift trust dynamically when RGB degrades or labels are noisy?
+								</p>
+							</div>
+							<div class="glass p-4">
+								<span class="font-mono text-xs font-bold text-emerald-400"
+									>Q3</span
+								>
+								<p class="text-sm font-semibold text-white mt-2">
+									Keep predictions calibrated (not just high accuracy)?
+								</p>
+							</div>
+							<div class="glass p-4">
+								<span class="font-mono text-xs font-bold text-indigo-400"
+									>Q4</span
+								>
+								<p class="text-sm font-semibold text-white mt-2">
+									Still run in real time (~30+ FPS)?
+								</p>
+							</div>
+						</div>
+					</div>
+					<div></div>
+				</section>
+
+				<!-- ==================== SLIDE 5: ACT 3 — PROPOSED SOLUTION ==================== -->
+				<section
+					class="slide justify-center gap-5"
+					data-act="3"
+					data-title="Act 3: Meet UG-DSF"
+				>
+					<div>
+						<span
+							class="text-xs font-mono font-bold uppercase tracking-widest text-emerald-400"
+							>Act 3 • Proposed Solution</span
+						>
+						<h2
+							class="font-display text-3xl sm:text-4xl font-extrabold text-white mt-1"
+						>
+							Meet UG-DSF
+						</h2>
+						<p class="text-sm sm:text-base text-slate-300 mt-1">
+							Pair appearance (RGB) with structure (facial geometry), and place
+							a learned per-sample Uncertainty Gate between them.
+						</p>
+					</div>
+
+					<div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+						<div class="glass p-5 border-t-4 border-t-sky-400">
+							<div class="text-xs font-mono font-bold uppercase text-sky-400">
+								Pillar 01
+							</div>
+							<h3 class="font-display text-xl font-bold text-white mt-1.5">
+								Complementary Views
+							</h3>
+							<p class="text-sm text-slate-300 mt-3 leading-relaxed">
+								RGB captures texture &amp; lighting;
+								<strong>52 MediaPipe blendshapes + 14 landmark ratios</strong>
+								capture illumination-invariant facial shape.
+							</p>
+						</div>
+						<div class="glass p-5 border-t-4 border-t-amber-400">
+							<div class="text-xs font-mono font-bold uppercase text-amber-400">
+								Pillar 02
+							</div>
+							<h3 class="font-display text-xl font-bold text-white mt-1.5">
+								Per-Sample Trust
+							</h3>
+							<p class="text-sm text-slate-300 mt-3 leading-relaxed">
+								Gate outputs dynamic weights (<code class="text-amber-300"
+									>w_rgb, w_geo</code
+								>) from learned log-variance scores (<code
+									class="text-amber-300"
+									>s_rgb, s_geo</code
+								>) and detector confidence (<code class="text-amber-300"
+									>m, c</code
+								>).
+							</p>
+						</div>
+						<div class="glass p-5 border-t-4 border-t-emerald-400">
+							<div
+								class="text-xs font-mono font-bold uppercase text-emerald-400"
+							>
+								Pillar 03
+							</div>
+							<h3 class="font-display text-xl font-bold text-white mt-1.5">
+								Honest Probabilities
+							</h3>
+							<p class="text-sm text-slate-300 mt-3 leading-relaxed">
+								Modality dropout + uncertainty-weighted auxiliary losses +
+								post-hoc <strong>Temperature Scaling</strong> keep confidence
+								reliable.
+							</p>
+						</div>
+					</div>
+
+					<!-- Headline Metrics Strip -->
+					<div class="grid grid-cols-3 gap-4">
+						<div
+							class="bg-sky-500/10 border border-sky-400/25 rounded-xl p-4 text-center"
+						>
+							<div
+								class="font-display text-2xl sm:text-3xl font-extrabold text-sky-300"
+							>
+								85.51%
+							</div>
+							<div class="text-xs text-slate-400 font-semibold mt-0.5">
+								Clean RAF-DB Accuracy
+							</div>
+						</div>
+						<div
+							class="bg-emerald-500/10 border border-emerald-400/25 rounded-xl p-4 text-center"
+						>
+							<div
+								class="font-display text-2xl sm:text-3xl font-extrabold text-emerald-300"
+							>
+								+6.23 pp
+							</div>
+							<div class="text-xs text-slate-400 font-semibold mt-0.5">
+								Acc under 20% Label Noise
+							</div>
+						</div>
+						<div
+							class="bg-amber-500/10 border border-amber-400/25 rounded-xl p-4 text-center"
+						>
+							<div
+								class="font-display text-2xl sm:text-3xl font-extrabold text-amber-300"
+							>
+								~45 FPS
+							</div>
+							<div class="text-xs text-slate-400 font-semibold mt-0.5">
+								Real-Time End-to-End
+							</div>
+						</div>
+					</div>
+				</section>
+
+				<!-- ==================== SLIDE 6: ACT 4 — OVERALL ARCHITECTURE ==================== -->
+				<section
+					class="slide justify-between"
+					data-act="4"
+					data-title="Act 4: Overall Dual-Stream Pipeline"
+				>
+					<div>
+						<span
+							class="text-xs font-mono font-bold uppercase tracking-widest text-indigo-400"
+							>Act 4 • Architecture</span
+						>
+						<h2
+							class="font-display text-3xl sm:text-4xl font-extrabold text-white mt-1"
+						>
+							Overall Dual-Stream Pipeline
+						</h2>
+					</div>
+
+					<div class="glass p-4 sm:p-6 my-auto">
+						<svg
+							viewBox="0 0 1040 340"
+							class="w-full h-auto"
+							role="img"
+							aria-label="UG-DSF Architecture Pipeline"
+						>
+							<defs>
+								<marker
+									id="arr"
+									viewBox="0 0 10 10"
+									refX="8"
+									refY="5"
+									markerWidth="6"
+									markerHeight="6"
+									orient="auto-start-reverse"
+								>
+									<path d="M 0 1 L 10 5 L 0 9 z" fill="#94A3B8" />
+								</marker>
+							</defs>
+
+							<!-- Input -->
+							<rect
+								x="16"
+								y="132"
+								width="115"
+								height="76"
+								rx="12"
+								fill="#1E293B"
+								stroke="#94A3B8"
+								stroke-width="1.5"
+							/>
+							<text
+								x="73"
+								y="165"
+								text-anchor="middle"
+								fill="#FFFFFF"
+								font-size="13"
+								font-weight="700"
+							>
+								Input Image
+							</text>
+							<text
+								x="73"
+								y="185"
+								text-anchor="middle"
+								fill="#94A3B8"
+								font-size="11"
+							>
+								100×100 px
+							</text>
+
+							<!-- Split Arrows -->
+							<path
+								d="M131 155 L170 86 L192 86"
+								fill="none"
+								stroke="#94A3B8"
+								stroke-width="2"
+								marker-end="url(#arr)"
+							/>
+							<path
+								d="M131 185 L170 254 L192 254"
+								fill="none"
+								stroke="#94A3B8"
+								stroke-width="2"
+								marker-end="url(#arr)"
+							/>
+
+							<!-- (A) Geometric Stream -->
+							<rect
+								x="196"
+								y="24"
+								width="290"
+								height="124"
+								rx="14"
+								fill="rgba(52,211,153,0.08)"
+								stroke="#34D399"
+								stroke-width="2"
+							/>
+							<text
+								x="214"
+								y="48"
+								fill="#34D399"
+								font-size="11"
+								font-weight="800"
+							>
+								(A) GEOMETRIC STREAM
+							</text>
+							<rect
+								x="212"
+								y="62"
+								width="136"
+								height="68"
+								rx="9"
+								fill="#0F172A"
+								stroke="#34D399"
+								stroke-width="1"
+							/>
+							<text
+								x="280"
+								y="88"
+								text-anchor="middle"
+								fill="#FFFFFF"
+								font-size="11.5"
+								font-weight="700"
+							>
+								MediaPipe (cached)
+							</text>
+							<text
+								x="280"
+								y="106"
+								text-anchor="middle"
+								fill="#94A3B8"
+								font-size="10"
+							>
+								52 blends + 14 ratios
+							</text>
+							<text
+								x="280"
+								y="121"
+								text-anchor="middle"
+								fill="#34D399"
+								font-size="9.5"
+							>
+								GeoMLP (66 → 256)
+							</text>
+							<path
+								d="M348 96 L368 96"
+								fill="none"
+								stroke="#34D399"
+								stroke-width="2"
+								marker-end="url(#arr)"
+							/>
+							<rect
+								x="372"
+								y="62"
+								width="98"
+								height="68"
+								rx="9"
+								fill="#0F172A"
+								stroke="#34D399"
+								stroke-width="1"
+							/>
+							<text
+								x="421"
+								y="90"
+								text-anchor="middle"
+								fill="#FFFFFF"
+								font-size="11"
+								font-weight="700"
+							>
+								h_geo (256-d)
+							</text>
+							<text
+								x="421"
+								y="108"
+								text-anchor="middle"
+								fill="#34D399"
+								font-size="10"
+							>
+								aux: (z_geo, s_geo)
+							</text>
+
+							<!-- (B) RGB Stream -->
+							<rect
+								x="196"
+								y="192"
+								width="290"
+								height="124"
+								rx="14"
+								fill="rgba(56,189,248,0.08)"
+								stroke="#38BDF8"
+								stroke-width="2"
+							/>
+							<text
+								x="214"
+								y="216"
+								fill="#38BDF8"
+								font-size="11"
+								font-weight="800"
+							>
+								(B) RGB STREAM
+							</text>
+							<rect
+								x="212"
+								y="230"
+								width="136"
+								height="68"
+								rx="9"
+								fill="#0F172A"
+								stroke="#38BDF8"
+								stroke-width="1"
+							/>
+							<text
+								x="280"
+								y="256"
+								text-anchor="middle"
+								fill="#FFFFFF"
+								font-size="11.5"
+								font-weight="700"
+							>
+								Multi-Scale Dilated
+							</text>
+							<text
+								x="280"
+								y="274"
+								text-anchor="middle"
+								fill="#94A3B8"
+								font-size="10"
+							>
+								ResNet-18 + Coord. Att.
+							</text>
+							<text
+								x="280"
+								y="289"
+								text-anchor="middle"
+								fill="#38BDF8"
+								font-size="9.5"
+							>
+								dilation = 1, 2, 3
+							</text>
+							<path
+								d="M348 264 L368 264"
+								fill="none"
+								stroke="#38BDF8"
+								stroke-width="2"
+								marker-end="url(#arr)"
+							/>
+							<rect
+								x="372"
+								y="230"
+								width="98"
+								height="68"
+								rx="9"
+								fill="#0F172A"
+								stroke="#38BDF8"
+								stroke-width="1"
+							/>
+							<text
+								x="421"
+								y="258"
+								text-anchor="middle"
+								fill="#FFFFFF"
+								font-size="11"
+								font-weight="700"
+							>
+								h_rgb (256-d)
+							</text>
+							<text
+								x="421"
+								y="276"
+								text-anchor="middle"
+								fill="#38BDF8"
+								font-size="10"
+							>
+								aux: (z_rgb, s_rgb)
+							</text>
+
+							<!-- To Gate -->
+							<path
+								d="M486 96 L526 152"
+								fill="none"
+								stroke="#94A3B8"
+								stroke-width="2"
+								marker-end="url(#arr)"
+							/>
+							<path
+								d="M486 264 L526 188"
+								fill="none"
+								stroke="#94A3B8"
+								stroke-width="2"
+								marker-end="url(#arr)"
+							/>
+
+							<!-- Uncertainty Gate -->
+							<rect
+								x="530"
+								y="106"
+								width="158"
+								height="128"
+								rx="14"
+								fill="rgba(251,191,36,0.12)"
+								stroke="#FBBF24"
+								stroke-width="2.2"
+							/>
+							<text
+								x="609"
+								y="136"
+								text-anchor="middle"
+								fill="#FBBF24"
+								font-size="13"
+								font-weight="800"
+							>
+								Uncertainty Gate
+							</text>
+							<text
+								x="609"
+								y="158"
+								text-anchor="middle"
+								fill="#E2E8F0"
+								font-size="10.5"
+							>
+								(m, c, s_rgb, s_geo)
+							</text>
+							<line
+								x1="550"
+								y1="173"
+								x2="668"
+								y2="173"
+								stroke="#FBBF24"
+								stroke-opacity="0.35"
+							/>
+							<text
+								x="609"
+								y="196"
+								text-anchor="middle"
+								fill="#FFFFFF"
+								font-size="12"
+								font-weight="700"
+							>
+								→ w_rgb, w_geo
+							</text>
+							<text
+								x="609"
+								y="216"
+								text-anchor="middle"
+								fill="#FDE68A"
+								font-size="10"
+							>
+								per-sample dynamic
+							</text>
+
+							<!-- To Blended Feature -->
+							<path
+								d="M688 170 L718 170"
+								fill="none"
+								stroke="#94A3B8"
+								stroke-width="2"
+								marker-end="url(#arr)"
+							/>
+							<rect
+								x="722"
+								y="122"
+								width="144"
+								height="96"
+								rx="12"
+								fill="#131D31"
+								stroke="#818CF8"
+								stroke-width="2"
+							/>
+							<text
+								x="794"
+								y="152"
+								text-anchor="middle"
+								fill="#818CF8"
+								font-size="11.5"
+								font-weight="800"
+							>
+								Blended Feature
+							</text>
+							<text
+								x="794"
+								y="176"
+								text-anchor="middle"
+								fill="#FFFFFF"
+								font-size="11"
+								font-weight="600"
+							>
+								h = w_rgb·h_rgb +
+							</text>
+							<text
+								x="794"
+								y="193"
+								text-anchor="middle"
+								fill="#FFFFFF"
+								font-size="11"
+								font-weight="600"
+							>
+								w_geo·h_geo (256-d)
+							</text>
+
+							<!-- To Classifier & TS -->
+							<path
+								d="M866 170 L892 170"
+								fill="none"
+								stroke="#94A3B8"
+								stroke-width="2"
+								marker-end="url(#arr)"
+							/>
+							<rect
+								x="896"
+								y="106"
+								width="128"
+								height="58"
+								rx="10"
+								fill="#1E293B"
+								stroke="#38BDF8"
+								stroke-width="1.5"
+							/>
+							<text
+								x="960"
+								y="132"
+								text-anchor="middle"
+								fill="#FFFFFF"
+								font-size="11.5"
+								font-weight="700"
+							>
+								Fused Classifier
+							</text>
+							<text
+								x="960"
+								y="149"
+								text-anchor="middle"
+								fill="#94A3B8"
+								font-size="10"
+							>
+								7 emotion classes
+							</text>
+
+							<path
+								d="M960 164 L960 184"
+								fill="none"
+								stroke="#94A3B8"
+								stroke-width="2"
+								marker-end="url(#arr)"
+							/>
+							<rect
+								x="896"
+								y="188"
+								width="128"
+								height="56"
+								rx="10"
+								fill="rgba(52,211,153,0.14)"
+								stroke="#34D399"
+								stroke-width="1.5"
+							/>
+							<text
+								x="960"
+								y="213"
+								text-anchor="middle"
+								fill="#34D399"
+								font-size="11"
+								font-weight="800"
+							>
+								Temp. Scaling
+							</text>
+							<text
+								x="960"
+								y="230"
+								text-anchor="middle"
+								fill="#D1FAE5"
+								font-size="9.5"
+							>
+								L-BFGS on val set
+							</text>
+						</svg>
+					</div>
+
+					<p class="text-xs text-slate-400 text-center">
+						Matches Figure 1 in the paper. MediaPipe features are pre-extracted
+						offline and cached per split.
+					</p>
+				</section>
+
+				<!-- ==================== SLIDE 7: ACT 4 — TECHNICAL DETAILS ==================== -->
+				<section
+					class="slide justify-between"
+					data-act="4"
+					data-title="Act 4: Inside the Two Streams & The Gate"
+				>
+					<div>
+						<span
+							class="text-xs font-mono font-bold uppercase tracking-widest text-indigo-400"
+							>Act 4 • Technical Details</span
+						>
+						<h2
+							class="font-display text-3xl sm:text-4xl font-extrabold text-white mt-1"
+						>
+							Inside the Two Streams &amp; The Gate
+						</h2>
+					</div>
+
+					<div class="grid grid-cols-1 md:grid-cols-3 gap-5 my-auto py-3">
+						<div class="glass p-5 border-t-4 border-t-sky-400">
+							<h3 class="font-display text-lg font-bold text-sky-300">
+								1. RGB Stream
+							</h3>
+							<ul
+								class="mt-3 space-y-2.5 text-sm text-slate-300 leading-relaxed"
+							>
+								<li>• Pretrained <strong>ResNet-18</strong> backbone</li>
+								<li>
+									• <strong>2 MSDF blocks</strong> (dilation 1, 2, 3) after
+									stage 3 &amp; 4
+								</li>
+								<li>
+									• <strong>Coordinate Attention</strong> (<code
+										class="text-sky-300"
+										>r = 32</code
+									>)
+								</li>
+								<li>
+									• Zero-init residual scale
+									<code class="text-sky-300">γ</code> so blocks start as
+									identity
+								</li>
+							</ul>
+						</div>
+
+						<div class="glass p-5 border-t-4 border-t-emerald-400">
+							<h3 class="font-display text-lg font-bold text-emerald-300">
+								2. Geometric Stream
+							</h3>
+							<ul
+								class="mt-3 space-y-2.5 text-sm text-slate-300 leading-relaxed"
+							>
+								<li>
+									• <strong>52 MediaPipe blendshapes</strong> clipped to [0, 1]
+								</li>
+								<li>
+									• <strong>14 landmark ratios</strong> (inter-ocular
+									normalized)
+								</li>
+								<li>
+									• Residual MLP (<code class="text-emerald-300">66 → 256</code
+									>)
+								</li>
+								<li>
+									• Offline cached; zeroed (<code class="text-emerald-300"
+										>m=0, c=0</code
+									>) when no face detected
+								</li>
+							</ul>
+						</div>
+
+						<div class="glass p-5 border-t-4 border-t-amber-400">
+							<h3 class="font-display text-lg font-bold text-amber-300">
+								3. Uncertainty Gate &amp; Loss
+							</h3>
+							<div
+								class="mt-3 space-y-2 text-xs font-mono bg-slate-950/70 p-3 rounded-xl border border-white/10 text-amber-200"
+							>
+								<div>s = clamp(Linear(256→1), -3, 3)</div>
+								<div>α_rgb = exp(-s_rgb)</div>
+								<div>α_geo = m·c·exp(-s_geo)</div>
+								<div class="pt-1 border-t border-white/10 text-sky-200">
+									L = L_main + 0.3·(L_rgb + L_geo)
+								</div>
+							</div>
+							<p class="text-xs text-slate-300 mt-3 leading-relaxed">
+								Class weighting + label smoothing (0.05) +
+								<strong>15% modality dropout</strong>.
+							</p>
+						</div>
+					</div>
+					<div></div>
+				</section>
+
+				<!-- ==================== SLIDE 8: ACT 5 — DATASET & SETUP ==================== -->
+				<section
+					class="slide justify-between"
+					data-act="5"
+					data-title="Act 5: Dataset & Controlled Setup"
+				>
+					<div>
+						<span
+							class="text-xs font-mono font-bold uppercase tracking-widest text-sky-400"
+							>Act 5 • Experiment Setting</span
+						>
+						<h2
+							class="font-display text-3xl sm:text-4xl font-extrabold text-white mt-1"
+						>
+							Dataset &amp; Controlled Setup
+						</h2>
+					</div>
+
+					<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 my-2">
+						<div class="glass p-5 text-center">
+							<div class="font-display text-3xl font-extrabold text-sky-300">
+								15,339
+							</div>
+							<div class="text-xs uppercase font-bold text-slate-400 mt-1">
+								RAF-DB 7-Class Subset
+							</div>
+							<p class="text-xs text-slate-500 mt-1">100×100 px pre-aligned</p>
+						</div>
+						<div class="glass p-5 text-center">
+							<div
+								class="font-display text-2xl sm:text-3xl font-extrabold text-white"
+							>
+								11,043 / 1,228 / 3,068
+							</div>
+							<div class="text-xs uppercase font-bold text-slate-400 mt-1">
+								Train / Val / Test
+							</div>
+							<p class="text-xs text-slate-500 mt-1">
+								Fixed stratified 90:10 split
+							</p>
+						</div>
+						<div class="glass p-5 text-center">
+							<div
+								class="font-display text-3xl font-extrabold text-emerald-300"
+							>
+								3 Seeds
+							</div>
+							<div class="text-xs uppercase font-bold text-slate-400 mt-1">
+								42, 43, 44 (mean ± std)
+							</div>
+							<p class="text-xs text-slate-500 mt-1">
+								AdamW • Cosine • FP32 • BS 32
+							</p>
+						</div>
+					</div>
+
+					<div class="grid grid-cols-1 md:grid-cols-2 gap-5 my-auto">
+						<div class="glass p-5">
+							<h3 class="font-display font-bold text-white text-base mb-3">
+								Class Imbalance Callout
+							</h3>
+							<div class="space-y-3 text-xs">
+								<div>
+									<div class="flex justify-between mb-1">
+										<span class="text-slate-300 font-semibold"
+											>Happiness (5,957)</span
+										><span class="font-mono text-sky-300">38.8%</span>
+									</div>
+									<div class="h-2.5 rounded-full bg-slate-800 overflow-hidden">
+										<div
+											class="h-full bg-sky-400 rounded-full"
+											style="width: 100%"
+										></div>
+									</div>
+								</div>
+								<div>
+									<div class="flex justify-between mb-1">
+										<span class="text-slate-300 font-semibold"
+											>Disgust (877)</span
+										><span class="font-mono text-amber-300">5.7%</span>
+									</div>
+									<div class="h-2.5 rounded-full bg-slate-800 overflow-hidden">
+										<div
+											class="h-full bg-amber-400 rounded-full"
+											style="width: 14.7%"
+										></div>
+									</div>
+								</div>
+								<div>
+									<div class="flex justify-between mb-1">
+										<span class="text-slate-300 font-semibold">Fear (355)</span
+										><span class="font-mono text-rose-300">2.3%</span>
+									</div>
+									<div class="h-2.5 rounded-full bg-slate-800 overflow-hidden">
+										<div
+											class="h-full bg-rose-400 rounded-full"
+											style="width: 6%"
+										></div>
+									</div>
+								</div>
+							</div>
+							<p class="text-xs text-slate-400 mt-3">
+								Handled via inverse-sqrt class weights + label smoothing (0.05);
+								supplementary 5-class subset noted.
+							</p>
+						</div>
+
+						<div class="glass p-5">
+							<h3 class="font-display font-bold text-white text-base mb-3">
+								Training Protocol &amp; Metrics
+							</h3>
+							<ul class="space-y-2 text-sm text-slate-300">
+								<li>
+									<strong class="text-white">Epochs:</strong> 30 (CNN runs)
+									&nbsp;|&nbsp; 60 (E2 GeoMLP)
+								</li>
+								<li>
+									<strong class="text-white">Performance:</strong> Accuracy,
+									7-class Macro-F1
+								</li>
+								<li>
+									<strong class="text-white">Calibration:</strong> 15-bin ECE
+									(pre/post TS), NLL, Brier
+								</li>
+								<li>
+									<strong class="text-white">Stats:</strong>
+									Continuity-corrected McNemar &amp; Welch’s <em>t</em>-tests
+								</li>
+							</ul>
+						</div>
+					</div>
+				</section>
+
+				<!-- ==================== SLIDE 9: ACT 5 — ABLATION & STRESS SUITE ==================== -->
+				<section
+					class="slide justify-between"
+					data-act="5"
+					data-title="Act 5: Ablation & Stress-Test Suite"
+				>
+					<div>
+						<span
+							class="text-xs font-mono font-bold uppercase tracking-widest text-sky-400"
+							>Act 5 • Experiment Setting</span
+						>
+						<h2
+							class="font-display text-3xl sm:text-4xl font-extrabold text-white mt-1"
+						>
+							Ablation &amp; Stress-Test Suite
+						</h2>
+					</div>
+
+					<div class="glass overflow-hidden my-auto">
+						<table class="w-full text-left border-collapse text-xs sm:text-sm">
+							<thead>
+								<tr
+									class="bg-slate-900/90 text-slate-300 border-b border-white/10"
+								>
+									<th class="py-2.5 px-4 font-bold">ID</th>
+									<th class="py-2.5 px-4 font-bold">Model</th>
+									<th class="py-2.5 px-4 font-bold">What It Isolates</th>
+								</tr>
+							</thead>
+							<tbody class="divide-y divide-white/5 text-slate-200">
+								<tr>
+									<td class="py-2 px-4 font-mono text-sky-300 font-bold">E1</td>
+									<td class="py-2 px-4 font-semibold">ResNet-18</td>
+									<td class="py-2 px-4 text-slate-400">
+										Plain RGB baseline floor
+									</td>
+								</tr>
+								<tr>
+									<td class="py-2 px-4 font-mono text-emerald-300 font-bold">
+										E1_darkaug
+									</td>
+									<td class="py-2 px-4 font-semibold">ResNet-18 + Dark Aug</td>
+									<td class="py-2 px-4 text-slate-400">
+										15% dark+blur fair low-light control
+									</td>
+								</tr>
+								<tr>
+									<td class="py-2 px-4 font-mono text-sky-300 font-bold">
+										E1b
+									</td>
+									<td class="py-2 px-4 font-semibold">MobileNetV3-Large</td>
+									<td class="py-2 px-4 text-slate-400">
+										Lightweight RGB alternative (seed 42)
+									</td>
+								</tr>
+								<tr>
+									<td class="py-2 px-4 font-mono text-emerald-300 font-bold">
+										E2
+									</td>
+									<td class="py-2 px-4 font-semibold">MediaPipe GeoMLP</td>
+									<td class="py-2 px-4 text-slate-400">
+										Geometry-only performance
+									</td>
+								</tr>
+								<tr>
+									<td class="py-2 px-4 font-mono text-indigo-300 font-bold">
+										E3
+									</td>
+									<td class="py-2 px-4 font-semibold">ModResNet-18</td>
+									<td class="py-2 px-4 text-slate-400">
+										Multi-scale RGB backbone alone
+									</td>
+								</tr>
+								<tr class="bg-rose-500/10">
+									<td class="py-2 px-4 font-mono text-rose-300 font-bold">
+										E4
+									</td>
+									<td class="py-2 px-4 font-semibold text-rose-200">
+										Naive Concat
+									</td>
+									<td class="py-2 px-4 text-rose-200/80">
+										No aux heads (starvation diagnostic)
+									</td>
+								</tr>
+								<tr>
+									<td class="py-2 px-4 font-mono text-slate-300 font-bold">
+										E4_balanced
+									</td>
+									<td class="py-2 px-4 font-semibold">Balanced Concat</td>
+									<td class="py-2 px-4 text-slate-400">
+										Unweighted aux heads, no uncertainty gate
+									</td>
+								</tr>
+								<tr class="bg-sky-500/10">
+									<td class="py-2 px-4 font-mono text-sky-300 font-bold">E5</td>
+									<td class="py-2 px-4 font-bold text-white">
+										UG-DSF (proposed)
+									</td>
+									<td class="py-2 px-4 text-sky-200">
+										Full dual-stream + uncertainty gate
+									</td>
+								</tr>
+								<tr class="bg-amber-500/10">
+									<td class="py-2 px-4 font-mono text-amber-300 font-bold">
+										E6
+									</td>
+									<td class="py-2 px-4 font-bold text-amber-200">
+										20% Label Noise
+									</td>
+									<td class="py-2 px-4 text-amber-200/90">
+										Balanced 3-seed symmetric noise (E1 vs UG-DSF)
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+
+					<!-- 6 Stress Conditions Strip -->
+					<div
+						class="flex flex-wrap items-center justify-center gap-2 text-xs font-semibold"
+					>
+						<span
+							class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300"
+							>Clean</span
+						>
+						<span
+							class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-amber-300"
+							>Over-exposure (γ=0.4)</span
+						>
+						<span
+							class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300"
+							>Dark (γ=2.5)</span
+						>
+						<span
+							class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-rose-300"
+							>Very Dark (γ=3.5)</span
+						>
+						<span
+							class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300"
+							>Eye Occlusion (20%)</span
+						>
+						<span
+							class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-slate-300"
+							>Mouth Occlusion (20%)</span
+						>
+					</div>
+				</section>
+
+				<!-- ==================== SLIDE 10: ACT 6 — CLEAN ABLATION (SVG BAR CHART) ==================== -->
+				<section
+					class="slide justify-between"
+					data-act="6"
+					data-title="Act 6: Clean Baseline & Fixing Collapse"
+				>
+					<div>
+						<span
+							class="text-xs font-mono font-bold uppercase tracking-widest text-emerald-400"
+							>Act 6 • Findings</span
+						>
+						<h2
+							class="font-display text-3xl sm:text-4xl font-extrabold text-white mt-1"
+						>
+							Clean Baseline &amp; Fixing Concatenation Collapse
+						</h2>
+					</div>
+
+					<div class="glass p-4 sm:p-5 my-auto">
+						<svg
+							viewBox="0 0 880 280"
+							class="w-full h-auto"
+							role="img"
+							aria-label="Clean RAF-DB Accuracy and Macro-F1 grouped bar chart"
+						>
+							<!-- Legend -->
+							<rect
+								x="640"
+								y="6"
+								width="12"
+								height="12"
+								rx="2"
+								fill="#38BDF8"
+							/>
+							<text
+								x="658"
+								y="16"
+								fill="#CBD5E1"
+								font-size="11"
+								font-weight="600"
+							>
+								Accuracy (%)
+							</text>
+							<rect
+								x="748"
+								y="6"
+								width="12"
+								height="12"
+								rx="2"
+								fill="#94A3B8"
+							/>
+							<text
+								x="766"
+								y="16"
+								fill="#CBD5E1"
+								font-size="11"
+								font-weight="600"
+							>
+								Macro-F1 (%)
+							</text>
+
+							<!-- Grid lines (scale 40% to 95%, y: 225 down to 35 => 190px for 55% => 3.45px per %) -->
+							<line x1="50" y1="225" x2="860" y2="225" stroke="#334155" />
+							<text
+								x="42"
+								y="229"
+								text-anchor="end"
+								fill="#64748B"
+								font-size="10"
+							>
+								40%
+							</text>
+							<line
+								x1="50"
+								y1="156"
+								x2="860"
+								y2="156"
+								stroke="#1E293B"
+								stroke-dasharray="3,3"
+							/>
+							<text
+								x="42"
+								y="160"
+								text-anchor="end"
+								fill="#64748B"
+								font-size="10"
+							>
+								60%
+							</text>
+							<line
+								x1="50"
+								y1="87"
+								x2="860"
+								y2="87"
+								stroke="#1E293B"
+								stroke-dasharray="3,3"
+							/>
+							<text
+								x="42"
+								y="91"
+								text-anchor="end"
+								fill="#64748B"
+								font-size="10"
+							>
+								80%
+							</text>
+							<line
+								x1="50"
+								y1="52"
+								x2="860"
+								y2="52"
+								stroke="#1E293B"
+								stroke-dasharray="3,3"
+							/>
+							<text
+								x="42"
+								y="56"
+								text-anchor="end"
+								fill="#64748B"
+								font-size="10"
+							>
+								90%
+							</text>
+
+							<!-- Bars generated inline for crisp precision -->
+							<!-- E1: 86.0 / 78.7 -->
+							<rect
+								x="74"
+								y="66"
+								width="26"
+								height="159"
+								rx="4"
+								fill="#3B82F6"
+							/>
+							<text
+								x="87"
+								y="60"
+								text-anchor="middle"
+								fill="#93C5FD"
+								font-size="10"
+								font-weight="700"
+							>
+								86.0
+							</text>
+							<rect
+								x="103"
+								y="91"
+								width="26"
+								height="134"
+								rx="4"
+								fill="#64748B"
+							/>
+							<text
+								x="116"
+								y="85"
+								text-anchor="middle"
+								fill="#CBD5E1"
+								font-size="9.5"
+							>
+								78.7
+							</text>
+							<text
+								x="101"
+								y="246"
+								text-anchor="middle"
+								fill="#E2E8F0"
+								font-size="10.5"
+								font-weight="600"
+							>
+								E1 ResNet18
+							</text>
+
+							<!-- E1_darkaug: 86.0 / 79.2 -->
+							<rect
+								x="174"
+								y="66"
+								width="26"
+								height="159"
+								rx="4"
+								fill="#3B82F6"
+							/>
+							<text
+								x="187"
+								y="60"
+								text-anchor="middle"
+								fill="#93C5FD"
+								font-size="10"
+								font-weight="700"
+							>
+								86.0
+							</text>
+							<rect
+								x="203"
+								y="90"
+								width="26"
+								height="135"
+								rx="4"
+								fill="#64748B"
+							/>
+							<text
+								x="216"
+								y="84"
+								text-anchor="middle"
+								fill="#CBD5E1"
+								font-size="9.5"
+							>
+								79.2
+							</text>
+							<text
+								x="201"
+								y="246"
+								text-anchor="middle"
+								fill="#E2E8F0"
+								font-size="10.5"
+								font-weight="600"
+							>
+								E1_darkaug
+							</text>
+
+							<!-- E1b: 82.0 / 74.1 -->
+							<rect
+								x="274"
+								y="80"
+								width="26"
+								height="145"
+								rx="4"
+								fill="#3B82F6"
+							/>
+							<text
+								x="287"
+								y="74"
+								text-anchor="middle"
+								fill="#93C5FD"
+								font-size="10"
+								font-weight="700"
+							>
+								82.0
+							</text>
+							<rect
+								x="303"
+								y="107"
+								width="26"
+								height="118"
+								rx="4"
+								fill="#64748B"
+							/>
+							<text
+								x="316"
+								y="101"
+								text-anchor="middle"
+								fill="#CBD5E1"
+								font-size="9.5"
+							>
+								74.1
+							</text>
+							<text
+								x="301"
+								y="246"
+								text-anchor="middle"
+								fill="#E2E8F0"
+								font-size="10.5"
+								font-weight="600"
+							>
+								E1b MobileV3
+							</text>
+
+							<!-- E2: 66.3 / 56.5 -->
+							<rect
+								x="374"
+								y="134"
+								width="26"
+								height="91"
+								rx="4"
+								fill="#34D399"
+							/>
+							<text
+								x="387"
+								y="128"
+								text-anchor="middle"
+								fill="#6EE7B7"
+								font-size="10"
+								font-weight="700"
+							>
+								66.3
+							</text>
+							<rect
+								x="403"
+								y="168"
+								width="26"
+								height="57"
+								rx="4"
+								fill="#64748B"
+							/>
+							<text
+								x="416"
+								y="162"
+								text-anchor="middle"
+								fill="#CBD5E1"
+								font-size="9.5"
+							>
+								56.5
+							</text>
+							<text
+								x="401"
+								y="246"
+								text-anchor="middle"
+								fill="#E2E8F0"
+								font-size="10.5"
+								font-weight="600"
+							>
+								E2 GeoMLP
+							</text>
+
+							<!-- E3: 85.0 / 77.5 -->
+							<rect
+								x="474"
+								y="70"
+								width="26"
+								height="155"
+								rx="4"
+								fill="#818CF8"
+							/>
+							<text
+								x="487"
+								y="64"
+								text-anchor="middle"
+								fill="#C7D2FE"
+								font-size="10"
+								font-weight="700"
+							>
+								85.0
+							</text>
+							<rect
+								x="503"
+								y="96"
+								width="26"
+								height="129"
+								rx="4"
+								fill="#64748B"
+							/>
+							<text
+								x="516"
+								y="90"
+								text-anchor="middle"
+								fill="#CBD5E1"
+								font-size="9.5"
+							>
+								77.5
+							</text>
+							<text
+								x="501"
+								y="246"
+								text-anchor="middle"
+								fill="#E2E8F0"
+								font-size="10.5"
+								font-weight="600"
+							>
+								E3 ModRes18
+							</text>
+
+							<!-- E4 Naive: 65.9 / 55.5 (RED HIGHLIGHT) -->
+							<rect
+								x="574"
+								y="136"
+								width="26"
+								height="89"
+								rx="4"
+								fill="#FB7185"
+							/>
+							<text
+								x="587"
+								y="130"
+								text-anchor="middle"
+								fill="#FDA4AF"
+								font-size="10"
+								font-weight="800"
+							>
+								65.9
+							</text>
+							<rect
+								x="603"
+								y="171"
+								width="26"
+								height="54"
+								rx="4"
+								fill="#9F1239"
+							/>
+							<text
+								x="616"
+								y="165"
+								text-anchor="middle"
+								fill="#FDA4AF"
+								font-size="9.5"
+							>
+								55.5
+							</text>
+							<text
+								x="601"
+								y="246"
+								text-anchor="middle"
+								fill="#FB7185"
+								font-size="10.5"
+								font-weight="800"
+							>
+								E4 Naive
+							</text>
+							<text
+								x="601"
+								y="261"
+								text-anchor="middle"
+								fill="#FB7185"
+								font-size="9"
+							>
+								(COLLAPSE)
+							</text>
+
+							<!-- E4_balanced: 85.1 / 77.2 -->
+							<rect
+								x="674"
+								y="69"
+								width="26"
+								height="156"
+								rx="4"
+								fill="#60A5FA"
+							/>
+							<text
+								x="687"
+								y="63"
+								text-anchor="middle"
+								fill="#93C5FD"
+								font-size="10"
+								font-weight="700"
+							>
+								85.1
+							</text>
+							<rect
+								x="703"
+								y="97"
+								width="26"
+								height="128"
+								rx="4"
+								fill="#64748B"
+							/>
+							<text
+								x="716"
+								y="91"
+								text-anchor="middle"
+								fill="#CBD5E1"
+								font-size="9.5"
+							>
+								77.2
+							</text>
+							<text
+								x="701"
+								y="246"
+								text-anchor="middle"
+								fill="#E2E8F0"
+								font-size="10.5"
+								font-weight="600"
+							>
+								E4_balanced
+							</text>
+
+							<!-- E5 UG-DSF: 85.5 / 78.4 (CYAN ACCENT HIGHLIGHT) -->
+							<rect
+								x="774"
+								y="68"
+								width="26"
+								height="157"
+								rx="4"
+								fill="#38BDF8"
+								stroke="#E0F2FE"
+								stroke-width="1.5"
+							/>
+							<text
+								x="787"
+								y="62"
+								text-anchor="middle"
+								fill="#38BDF8"
+								font-size="10.5"
+								font-weight="800"
+							>
+								85.5
+							</text>
+							<rect
+								x="803"
+								y="92"
+								width="26"
+								height="133"
+								rx="4"
+								fill="#34D399"
+							/>
+							<text
+								x="816"
+								y="86"
+								text-anchor="middle"
+								fill="#34D399"
+								font-size="10"
+								font-weight="800"
+							>
+								78.4
+							</text>
+							<text
+								x="801"
+								y="246"
+								text-anchor="middle"
+								fill="#38BDF8"
+								font-size="11"
+								font-weight="800"
+							>
+								E5 UG-DSF
+							</text>
+							<text
+								x="801"
+								y="261"
+								text-anchor="middle"
+								fill="#34D399"
+								font-size="9"
+							>
+								(PROPOSED)
+							</text>
+						</svg>
+					</div>
+
+					<div
+						class="bg-slate-900/80 border border-white/10 rounded-xl px-5 py-3 text-xs sm:text-sm text-slate-300"
+					>
+						<strong class="text-rose-400">Why Naive Concat collapsed:</strong>
+						CNN trains 3× slower and gets starved by blendshapes (zeroing
+						geometry drops E4 from 64.0% → 20.3%). Auxiliary heads fix it
+						(<strong>+19.23 pp</strong>), and UG-DSF statistically ties
+						ResNet-18 (<strong><em>p</em> = 0.136</strong>).
+					</div>
+				</section>
+
+				<!-- ==================== SLIDE 11: ACT 6 — STRESS TEST & LABEL NOISE ==================== -->
+				<section
+					class="slide justify-between"
+					data-act="6"
+					data-title="Act 6: Where UG-DSF Shines"
+				>
+					<div>
+						<span
+							class="text-xs font-mono font-bold uppercase tracking-widest text-emerald-400"
+							>Act 6 • Findings</span
+						>
+						<h2
+							class="font-display text-3xl sm:text-4xl font-extrabold text-white mt-1"
+						>
+							Where UG-DSF Shines: 20% Label Noise &amp; Darkness
+						</h2>
+					</div>
+
+					<div
+						class="grid grid-cols-1 lg:grid-cols-12 gap-4 my-auto items-center"
+					>
+						<!-- Line Chart SVG -->
+						<div class="lg:col-span-8 glass p-4">
+							<svg
+								viewBox="0 0 640 270"
+								class="w-full h-auto"
+								role="img"
+								aria-label="Macro-F1 across 6 stress conditions"
+							>
+								<!-- Axes (Y: 45% to 85% => 190px => 4.75px per %) -->
+								<line x1="46" y1="215" x2="620" y2="215" stroke="#334155" />
+								<line
+									x1="46"
+									y1="167"
+									x2="620"
+									y2="167"
+									stroke="#1E293B"
+									stroke-dasharray="3,3"
+								/>
+								<line
+									x1="46"
+									y1="120"
+									x2="620"
+									y2="120"
+									stroke="#1E293B"
+									stroke-dasharray="3,3"
+								/>
+								<line
+									x1="46"
+									y1="72"
+									x2="620"
+									y2="72"
+									stroke="#1E293B"
+									stroke-dasharray="3,3"
+								/>
+								<line
+									x1="46"
+									y1="25"
+									x2="620"
+									y2="25"
+									stroke="#1E293B"
+									stroke-dasharray="3,3"
+								/>
+								<text
+									x="38"
+									y="219"
+									text-anchor="end"
+									fill="#64748B"
+									font-size="10"
+								>
+									45%
+								</text>
+								<text
+									x="38"
+									y="171"
+									text-anchor="end"
+									fill="#64748B"
+									font-size="10"
+								>
+									55%
+								</text>
+								<text
+									x="38"
+									y="124"
+									text-anchor="end"
+									fill="#64748B"
+									font-size="10"
+								>
+									65%
+								</text>
+								<text
+									x="38"
+									y="76"
+									text-anchor="end"
+									fill="#64748B"
+									font-size="10"
+								>
+									75%
+								</text>
+								<text
+									x="38"
+									y="29"
+									text-anchor="end"
+									fill="#64748B"
+									font-size="10"
+								>
+									85%
+								</text>
+
+								<!-- X Labels: Clean(80), γ=0.4(180), γ=2.5(280), γ=3.5(380), Eyes(480), Mouth(580) -->
+								<text
+									x="80"
+									y="232"
+									text-anchor="middle"
+									fill="#CBD5E1"
+									font-size="10"
+								>
+									Clean
+								</text>
+								<text
+									x="180"
+									y="232"
+									text-anchor="middle"
+									fill="#CBD5E1"
+									font-size="10"
+								>
+									γ=0.4
+								</text>
+								<text
+									x="280"
+									y="232"
+									text-anchor="middle"
+									fill="#CBD5E1"
+									font-size="10"
+								>
+									γ=2.5
+								</text>
+								<text
+									x="380"
+									y="232"
+									text-anchor="middle"
+									fill="#CBD5E1"
+									font-size="10"
+								>
+									γ=3.5 (V.Dark)
+								</text>
+								<text
+									x="480"
+									y="232"
+									text-anchor="middle"
+									fill="#CBD5E1"
+									font-size="10"
+								>
+									Occl. Eyes
+								</text>
+								<text
+									x="580"
+									y="232"
+									text-anchor="middle"
+									fill="#CBD5E1"
+									font-size="10"
+								>
+									Occl. Mouth
+								</text>
+
+								<!-- E1_darkaug (clean): 79.2(53), 77.6(60), 76.5(65), 74.3(76), 59.1(148), 62.3(133) -->
+								<polyline
+									fill="none"
+									stroke="#34D399"
+									stroke-width="2"
+									points="80,53 180,60 280,65 380,76 480,148 580,133"
+								/>
+								<!-- E1 ResNet-18 (clean): 78.7(55), 76.7(64), 74.7(74), 69.8(97), 60.0(144), 60.0(144) -->
+								<polyline
+									fill="none"
+									stroke="#3B82F6"
+									stroke-width="2"
+									points="80,55 180,64 280,74 380,97 480,144 580,144"
+								/>
+								<!-- E5 UG-DSF (clean): 78.4(56), 76.7(64), 75.8(69), 72.2(86), 60.0(144), 62.3(133) -->
+								<polyline
+									fill="none"
+									stroke="#38BDF8"
+									stroke-width="3"
+									points="80,56 180,64 280,69 380,86 480,144 580,133"
+								/>
+
+								<!-- E6 UG-DSF (20% noise dashed): 73.6(79), 71.0(91), 70.4(94), 66.8(111), 53.8(173), 55.1(167) -->
+								<polyline
+									fill="none"
+									stroke="#FBBF24"
+									stroke-width="3"
+									stroke-dasharray="7,4"
+									points="80,79 180,91 280,94 380,111 480,173 580,167"
+								/>
+								<!-- E6 ResNet-18 (20% noise dashed): 67.2(109), 64.9(120), 60.7(140), 54.3(171), 49.4(194), 52.8(178) -->
+								<polyline
+									fill="none"
+									stroke="#FB7185"
+									stroke-width="2.5"
+									stroke-dasharray="7,4"
+									points="80,109 180,120 280,140 380,171 480,194 580,178"
+								/>
+
+								<!-- Highlight gap arrow at γ=3.5 -->
+								<line
+									x1="380"
+									y1="115"
+									x2="380"
+									y2="167"
+									stroke="#FBBF24"
+									stroke-width="2"
+								/>
+								<rect
+									x="390"
+									y="128"
+									width="96"
+									height="24"
+									rx="6"
+									fill="#78350F"
+									stroke="#FBBF24"
+								/>
+								<text
+									x="438"
+									y="144"
+									text-anchor="middle"
+									fill="#FDE68A"
+									font-size="10.5"
+									font-weight="800"
+								>
+									+12.47 pp F1
+								</text>
+
+								<!-- Legend row -->
+								<text
+									x="80"
+									y="258"
+									fill="#34D399"
+									font-size="10"
+									font-weight="700"
+								>
+									— E1_darkaug
+								</text>
+								<text
+									x="175"
+									y="258"
+									fill="#3B82F6"
+									font-size="10"
+									font-weight="700"
+								>
+									— E1 ResNet18
+								</text>
+								<text
+									x="275"
+									y="258"
+									fill="#38BDF8"
+									font-size="10"
+									font-weight="700"
+								>
+									— E5 UG-DSF
+								</text>
+								<text
+									x="370"
+									y="258"
+									fill="#FBBF24"
+									font-size="10"
+									font-weight="700"
+								>
+									-- E6 UG-DSF (20%)
+								</text>
+								<text
+									x="495"
+									y="258"
+									fill="#FB7185"
+									font-size="10"
+									font-weight="700"
+								>
+									-- E6 ResNet18 (20%)
+								</text>
+							</svg>
+						</div>
+
+						<!-- Big Callout Badges -->
+						<div class="lg:col-span-4 space-y-3">
+							<div
+								class="bg-emerald-500/10 border border-emerald-400/30 rounded-2xl p-4"
+							>
+								<div
+									class="text-xs font-mono font-bold uppercase text-emerald-300"
+								>
+									20% Label Noise
+								</div>
+								<div
+									class="font-display text-2xl font-extrabold text-white mt-1"
+								>
+									82.44% <span class="text-sm text-slate-400">vs 76.21%</span>
+								</div>
+								<div class="text-xs font-semibold text-emerald-300 mt-0.5">
+									+6.23 pp Acc • +6.40 pp F1 (<em>p</em>=2.08e-48)
+								</div>
+							</div>
+
+							<div
+								class="bg-amber-500/10 border border-amber-400/30 rounded-2xl p-4"
+							>
+								<div
+									class="text-xs font-mono font-bold uppercase text-amber-300"
+								>
+									20% Noise + V. Dark (γ=3.5)
+								</div>
+								<div
+									class="font-display text-2xl font-extrabold text-amber-300 mt-1"
+								>
+									66.81% <span class="text-sm text-slate-400">vs 54.34%</span>
+								</div>
+								<div class="text-xs font-semibold text-amber-200 mt-0.5">
+									+12.47 pp Macro-F1 gap!
+								</div>
+							</div>
+
+							<div class="glass p-3.5 text-xs text-slate-300 leading-relaxed">
+								<strong class="text-white">Why?</strong> Compact blendshapes
+								resist memorizing random label flips far better than raw pixels.
+							</div>
+						</div>
+					</div>
+				</section>
+
+				<!-- ==================== SLIDE 12: ACT 6 — GATE, CALIBRATION & RUNTIME ==================== -->
+				<section
+					class="slide justify-between"
+					data-act="6"
+					data-title="Act 6: Gate, Calibration & Speed"
+				>
+					<div>
+						<span
+							class="text-xs font-mono font-bold uppercase tracking-widest text-emerald-400"
+							>Act 6 • Findings</span
+						>
+						<h2
+							class="font-display text-3xl sm:text-4xl font-extrabold text-white mt-1"
+						>
+							The Gate Works, Calibration Drops ~86%, &amp; It’s Fast
+						</h2>
+					</div>
+
+					<div class="grid grid-cols-1 lg:grid-cols-3 gap-5 my-auto py-2">
+						<!-- Panel 1: Dynamic Gate Weight -->
+						<div class="glass p-5 flex flex-col justify-between">
+							<div>
+								<h3 class="font-display font-bold text-amber-300 text-base">
+									1. Dynamic Gate Weight (w<sub>geo</sub>)
+								</h3>
+								<p class="text-xs text-slate-400 mt-1">
+									Shifts automatically with reliability.
+								</p>
+							</div>
+							<div class="space-y-4 my-5 text-xs">
+								<div>
+									<div class="flex justify-between mb-1">
+										<span class="text-slate-300">Clean Data</span
+										><span class="font-mono font-bold text-sky-300">0.153</span>
+									</div>
+									<div class="h-3 rounded-full bg-slate-800 overflow-hidden">
+										<div
+											class="h-full bg-sky-400 rounded-full"
+											style="width: 30%"
+										></div>
+									</div>
+								</div>
+								<div>
+									<div class="flex justify-between mb-1">
+										<span class="text-emerald-300 font-semibold"
+											>20% Noise (2.3× shift!)</span
+										><span class="font-mono font-bold text-emerald-300"
+											>0.357</span
+										>
+									</div>
+									<div class="h-3 rounded-full bg-slate-800 overflow-hidden">
+										<div
+											class="h-full bg-emerald-400 rounded-full"
+											style="width: 72%"
+										></div>
+									</div>
+								</div>
+								<div>
+									<div class="flex justify-between mb-1">
+										<span class="text-amber-300">Occlusion (backs off)</span
+										><span class="font-mono font-bold text-amber-300"
+											>0.274–0.277</span
+										>
+									</div>
+									<div class="h-3 rounded-full bg-slate-800 overflow-hidden">
+										<div
+											class="h-full bg-amber-400 rounded-full"
+											style="width: 55%"
+										></div>
+									</div>
+								</div>
+							</div>
+							<p class="text-[11px] text-slate-400">
+								MediaPipe detection drops 92.96% → 69.0% under 20% occlusion.
+							</p>
+						</div>
+
+						<!-- Panel 2: Calibration ECE SVG -->
+						<div class="glass p-5 flex flex-col justify-between">
+							<div>
+								<h3 class="font-display font-bold text-sky-300 text-base">
+									2. Calibration (15-bin ECE)
+								</h3>
+								<p class="text-xs text-slate-400 mt-1">
+									Lower is better — ~86% drop under noise.
+								</p>
+							</div>
+							<svg viewBox="0 0 260 140" class="w-full h-auto my-2">
+								<line x1="25" y1="115" x2="250" y2="115" stroke="#334155" />
+								<!-- E6 ResNet-18: 17.6% -> 2.51% -->
+								<rect
+									x="42"
+									y="25"
+									width="22"
+									height="90"
+									rx="3"
+									fill="#3B82F6"
+								/>
+								<text
+									x="53"
+									y="20"
+									text-anchor="middle"
+									fill="#93C5FD"
+									font-size="9"
+									font-weight="700"
+								>
+									17.6
+								</text>
+								<rect
+									x="68"
+									y="102"
+									width="22"
+									height="13"
+									rx="3"
+									fill="#34D399"
+								/>
+								<text
+									x="79"
+									y="97"
+									text-anchor="middle"
+									fill="#6EE7B7"
+									font-size="9"
+									font-weight="700"
+								>
+									2.5
+								</text>
+								<text
+									x="66"
+									y="131"
+									text-anchor="middle"
+									fill="#CBD5E1"
+									font-size="9.5"
+								>
+									E6 ResNet18
+								</text>
+
+								<!-- E6 UG-DSF: 19.12% -> 2.67% -->
+								<rect
+									x="132"
+									y="17"
+									width="22"
+									height="98"
+									rx="3"
+									fill="#FBBF24"
+								/>
+								<text
+									x="143"
+									y="12"
+									text-anchor="middle"
+									fill="#FDE68A"
+									font-size="9"
+									font-weight="700"
+								>
+									19.1
+								</text>
+								<rect
+									x="158"
+									y="101"
+									width="22"
+									height="14"
+									rx="3"
+									fill="#34D399"
+								/>
+								<text
+									x="169"
+									y="96"
+									text-anchor="middle"
+									fill="#6EE7B7"
+									font-size="9"
+									font-weight="700"
+								>
+									2.7
+								</text>
+								<text
+									x="156"
+									y="131"
+									text-anchor="middle"
+									fill="#CBD5E1"
+									font-size="9.5"
+								>
+									E6 UG-DSF
+								</text>
+
+								<!-- Clean UG-DSF post-TS: 4.76% -->
+								<rect
+									x="212"
+									y="91"
+									width="22"
+									height="24"
+									rx="3"
+									fill="#38BDF8"
+								/>
+								<text
+									x="223"
+									y="86"
+									text-anchor="middle"
+									fill="#7DD3FC"
+									font-size="9"
+									font-weight="700"
+								>
+									4.8
+								</text>
+								<text
+									x="223"
+									y="131"
+									text-anchor="middle"
+									fill="#CBD5E1"
+									font-size="9"
+								>
+									Clean
+								</text>
+							</svg>
+							<p class="text-[11px] text-slate-400">
+								Clean UG-DSF: 4.76% post-TS (3.86% T+b) vs ResNet-18 1.82%.
+							</p>
+						</div>
+
+						<!-- Panel 3: Runtime & Size -->
+						<div class="glass p-5 flex flex-col justify-between">
+							<div>
+								<h3 class="font-display font-bold text-emerald-300 text-base">
+									3. Runtime &amp; Size
+								</h3>
+								<p class="text-xs text-slate-400 mt-1">
+									Well under 30 FPS (33.3 ms) budget.
+								</p>
+							</div>
+							<div class="my-4">
+								<div class="font-display text-4xl font-extrabold text-white">
+									~45 FPS
+								</div>
+								<div class="text-sm font-mono text-emerald-300 mt-1">
+									22.09 ms / image
+								</div>
+								<div
+									class="w-full h-5 bg-slate-800 rounded-lg overflow-hidden flex mt-3 text-[9.5px] font-bold"
+								>
+									<div
+										class="bg-sky-500 h-full flex items-center justify-center text-white"
+										style="width: 29%"
+									>
+										9.6ms
+									</div>
+									<div
+										class="bg-amber-500 h-full flex items-center justify-center text-slate-950"
+										style="width: 37%"
+									>
+										12.5ms CPU
+									</div>
+								</div>
+							</div>
+							<p class="text-[11px] text-slate-400">
+								RX 6700S GPU + Ryzen 9 6900HS CPU •
+								<strong>12.59M params</strong> (+1.41M).
+							</p>
+						</div>
+					</div>
+				</section>
+
+				<!-- ==================== SLIDE 13: ACT 6 — HONEST LIMITATIONS ==================== -->
+				<section
+					class="slide justify-between"
+					data-act="6"
+					data-title="Act 6: Honest Limitations"
+				>
+					<div>
+						<span
+							class="text-xs font-mono font-bold uppercase tracking-widest text-amber-400"
+							>Act 6 • Findings (Transparency)</span
+						>
+						<h2
+							class="font-display text-3xl sm:text-4xl font-extrabold text-white mt-1"
+						>
+							Honest Limitations: Where It Doesn’t Help
+						</h2>
+					</div>
+
+					<div class="grid grid-cols-1 md:grid-cols-3 gap-5 my-auto py-4">
+						<div class="glass p-6 border-t-4 border-t-amber-400">
+							<span class="font-mono text-xs font-bold text-amber-300"
+								>01 • DARKNESS (CLEAN)</span
+							>
+							<h3 class="font-display text-lg font-bold text-white mt-2">
+								Dark Augmentation Explains Most Gains
+							</h3>
+							<p class="text-sm text-slate-300 mt-3 leading-relaxed">
+								At γ = 3.5 with clean labels,
+								<strong>E1_darkaug reaches 74.32%</strong> vs UG-DSF 72.15% —
+								input darkening accounts for most of the gain over plain
+								ResNet-18.
+							</p>
+						</div>
+						<div class="glass p-6 border-t-4 border-t-rose-400">
+							<span class="font-mono text-xs font-bold text-rose-300"
+								>02 • CALIBRATION GAP</span
+							>
+							<h3 class="font-display text-lg font-bold text-white mt-2">
+								Higher Clean ECE Than Baseline
+							</h3>
+							<p class="text-sm text-slate-300 mt-3 leading-relaxed">
+								Deeper fusion heads retain higher clean post-TS ECE than plain
+								ResNet-18 (<strong>4.76% vs 1.82%</strong>).
+							</p>
+						</div>
+						<div class="glass p-6 border-t-4 border-t-slate-400">
+							<span class="font-mono text-xs font-bold text-slate-300"
+								>03 • OCCLUSION FAILURE</span
+							>
+							<h3 class="font-display text-lg font-bold text-white mt-2">
+								Mouth Occlusion Overconfidence
+							</h3>
+							<p class="text-sm text-slate-300 mt-3 leading-relaxed">
+								MediaPipe still reports high confidence (<strong
+									>c = 0.62</strong
+								>) from upper-face visibility even when lips are completely
+								hidden.
+							</p>
+						</div>
+					</div>
+					<div></div>
+				</section>
+
+				<!-- ==================== SLIDE 14: ACT 7 — CONCLUSION & FUTURE WORK ==================== -->
+				<section
+					class="slide justify-center gap-4"
+					data-act="7"
+					data-title="Act 7: Takeaways & Future Work"
+				>
+					<div>
+						<span
+							class="text-xs font-mono font-bold uppercase tracking-widest text-sky-400"
+							>Act 7 • Conclusion</span
+						>
+						<h2
+							class="font-display text-3xl sm:text-4xl font-extrabold text-white mt-1"
+						>
+							Takeaways &amp; Future Work
+						</h2>
+					</div>
+
+					<!-- Story Recap Strip -->
+					<div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+						<div class="glass p-4 border-l-4 border-l-rose-400">
+							<div
+								class="text-[11px] font-mono font-bold uppercase text-rose-300"
+							>
+								Problem
+							</div>
+							<p class="text-sm text-slate-200 mt-1">
+								Single-stream FER fails in real-world noise, occlusion, and
+								lighting.
+							</p>
+						</div>
+						<div class="glass p-4 border-l-4 border-l-sky-400">
+							<div
+								class="text-[11px] font-mono font-bold uppercase text-sky-300"
+							>
+								Solution
+							</div>
+							<p class="text-sm text-slate-200 mt-1">
+								UG-DSF couples RGB + MediaPipe geometry via a per-sample
+								uncertainty gate.
+							</p>
+						</div>
+						<div class="glass p-4 border-l-4 border-l-emerald-400">
+							<div
+								class="text-[11px] font-mono font-bold uppercase text-emerald-300"
+							>
+								Result
+							</div>
+							<p class="text-sm text-slate-200 mt-1">
+								Matches ResNet-18 clean (85.51%), dominates 20% noise (+6.23 pp
+								Acc / +6.40 pp F1), ~45 FPS.
+							</p>
+						</div>
+					</div>
+
+					<!-- 3 Future Work Directions -->
+					<div class="glass p-5">
+						<div
+							class="text-xs font-mono font-bold uppercase tracking-wider text-amber-300 mb-3"
+						>
+							Future Work
+						</div>
+						<div
+							class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-slate-200"
+						>
+							<div class="flex gap-2.5">
+								<span class="font-mono font-bold text-amber-300">01</span
+								><span
+									>Replace MediaPipe with an occlusion-robust landmark detector
+									/ learned geometric encoder.</span
+								>
+							</div>
+							<div class="flex gap-2.5">
+								<span class="font-mono font-bold text-amber-300">02</span
+								><span
+									>Condition the gate and calibration on degradation
+									estimates.</span
+								>
+							</div>
+							<div class="flex gap-2.5">
+								<span class="font-mono font-bold text-amber-300">03</span
+								><span
+									>Evaluate on <strong>AffectNet, FER2013</strong>, and video
+									sequences for edge deployment.</span
+								>
+							</div>
+						</div>
+					</div>
+
+					<div class="text-center pt-2">
+						<span
+							class="font-display text-2xl sm:text-3xl font-extrabold text-sky-300"
+						>
+							Thank you — Questions?
+						</span>
+					</div>
+				</section>
+			</div>
+		</main>
+
+		<!-- Bottom Control Bar -->
+		<footer id="ctrl-bar">
+			<div class="flex items-center gap-2">
+				<button
+					id="btn-prev"
+					class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition"
+				>
+					← Prev
+				</button>
+				<span
+					id="counter"
+					class="text-xs font-mono font-bold text-slate-300 min-w-[54px] text-center"
+					>1 / 14</span
+				>
+				<button
+					id="btn-next"
+					class="px-3 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-xs font-semibold text-slate-950 transition"
+				>
+					Next →
+				</button>
+			</div>
+
+			<div
+				id="progress-track"
+				class="flex-1 max-w-md h-1.5 bg-white/10 rounded-full overflow-hidden cursor-pointer"
+			>
+				<div
+					id="progress-fill"
+					class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all duration-300"
+					style="width: 7.14%"
+				></div>
+			</div>
+
+			<div class="flex items-center gap-2">
+				<button
+					id="btn-grid"
+					class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition"
+				>
+					Grid (G)
+				</button>
+				<button
+					id="btn-fs"
+					class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-semibold text-white transition"
+				>
+					Fullscreen (F)
+				</button>
+			</div>
+		</footer>
+
+		<!-- Slide Overview Grid Modal -->
+		<div
+			id="overview-modal"
+			role="dialog"
+			aria-modal="true"
+			aria-label="Slide Overview"
+		>
+			<div
+				class="flex items-center justify-between mb-6 max-w-6xl mx-auto w-full"
+			>
+				<h2 class="font-display text-2xl font-bold text-white">
+					Slide Overview (14 Slides • 7-Act Story)
+				</h2>
+				<button
+					id="btn-close-grid"
+					class="px-4 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-sm font-semibold text-white"
+				>
+					Close (Esc)
+				</button>
+			</div>
+			<div
+				id="overview-grid"
+				class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-7 gap-3 max-w-6xl mx-auto w-full"
+			></div>
+		</div>
+
+		<script>
+			(function () {
+				const slides = Array.from(document.querySelectorAll(".slide"));
+				const actPills = Array.from(document.querySelectorAll(".act-pill"));
+				const total = slides.length;
+				let current = 0;
+
+				const counter = document.getElementById("counter");
+				const progressFill = document.getElementById("progress-fill");
+				const progressTrack = document.getElementById("progress-track");
+				const modal = document.getElementById("overview-modal");
+				const grid = document.getElementById("overview-grid");
+
+				function updateView(idx) {
+					current = (idx + total) % total;
+					slides.forEach((s, i) => s.classList.toggle("active", i === current));
+					const activeAct = parseInt(slides[current].dataset.act || "0", 10);
+
+					actPills.forEach((pill) => {
+						const pillAct = parseInt(pill.dataset.act, 10);
+						pill.classList.toggle("active", pillAct === activeAct);
+						pill.classList.toggle("done", pillAct < activeAct && activeAct > 0);
+					});
+
+					counter.textContent = `${current + 1} / ${total}`;
+					progressFill.style.width = `${((current + 1) / total) * 100}%`;
+
+					Array.from(grid.children).forEach((card, i) => {
+						card.classList.toggle("ring-2", i === current);
+						card.classList.toggle("ring-sky-400", i === current);
+					});
+				}
+
+				// Build overview grid
+				slides.forEach((s, i) => {
+					const btn = document.createElement("button");
+					btn.className =
+						"text-left p-3 rounded-xl border border-white/10 bg-white/5 hover:bg-white/15 transition flex flex-col gap-1";
+					btn.innerHTML = `<span class="text-[10px] font-mono text-sky-400 font-bold">SLIDE ${i + 1}</span>
+                         <span class="text-xs font-semibold text-white leading-snug">${s.dataset.title}</span>`;
+					btn.addEventListener("click", () => {
+						updateView(i);
+						modal.classList.remove("open");
+					});
+					grid.appendChild(btn);
+				});
+
+				document
+					.getElementById("btn-prev")
+					.addEventListener("click", () => updateView(current - 1));
+				document
+					.getElementById("btn-next")
+					.addEventListener("click", () => updateView(current + 1));
+				document
+					.getElementById("btn-grid")
+					.addEventListener("click", () => modal.classList.toggle("open"));
+				document
+					.getElementById("btn-close-grid")
+					.addEventListener("click", () => modal.classList.remove("open"));
+				document.getElementById("btn-fs").addEventListener("click", () => {
+					if (!document.fullscreenElement)
+						document.documentElement.requestFullscreen?.();
+					else document.exitFullscreen?.();
+				});
+
+				progressTrack.addEventListener("click", (e) => {
+					const rect = progressTrack.getBoundingClientRect();
+					const pct = Math.min(
+						1,
+						Math.max(0, (e.clientX - rect.left) / rect.width),
+					);
+					updateView(Math.floor(pct * total));
+				});
+
+				document.addEventListener("keydown", (e) => {
+					if (e.key === "Escape") {
+						modal.classList.remove("open");
+						return;
+					}
+					if (e.key === "g" || e.key === "G") {
+						modal.classList.toggle("open");
+						return;
+					}
+					if (e.key === "f" || e.key === "F") {
+						if (!document.fullscreenElement)
+							document.documentElement.requestFullscreen?.();
+						else document.exitFullscreen?.();
+						return;
+					}
+					if (modal.classList.contains("open")) return;
+					if (e.key === "ArrowRight" || e.key === " ") {
+						e.preventDefault();
+						updateView(current + 1);
+					}
+					if (e.key === "ArrowLeft") {
+						e.preventDefault();
+						updateView(current - 1);
+					}
+				});
+
+				updateView(0);
+			})();
+		</script>
+	</body>
+</html>
